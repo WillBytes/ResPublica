@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master Legal Repository</title>
+    <meta name="description" content="Master Legal Repository of the Brazilian Federal Republic.">
+    <meta property="og:title" content="Master Legal Repository">
+    <meta property="og:description" content="Master Legal Repository of the Brazilian Federal Republic.">
+    <meta property="og:type" content="article">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <script>
+        (function () {
+            const root = document.documentElement;
+            const theme = localStorage.getItem("legal-theme");
+            if (theme === "dark" || theme === "sepia" || theme === "paper") root.setAttribute("data-theme", theme);
+            const reading = localStorage.getItem("legal-reading");
+            if (reading === "sans") root.setAttribute("data-reading", "sans");
+            const size = parseInt(localStorage.getItem("legal-font-size") || "", 10);
+            if (!isNaN(size) && size >= 15 && size <= 25) root.style.setProperty("--font-size", size + "px");
+        })();
+    </script>
+    <style>
+        :root {
+            --font-size: 19px;
+            --body-font: "EB Garamond", Georgia, serif;
+            --line-height: 1.5;
+            --letter-spacing: 0;
+            --bg: #fbfbf9;
+            --fg: #141414;
+            --muted: #5a5a55;
+            --rule: #d4d3cc;
+            --accent: #1d3557;
+            --surface: #f2f1ec;
+            --target-bg: #fff3cd;
+            --badge-e-fg: #7a1c1c;
+            --badge-e-bg: #f6e7e7;
+            --badge-r-fg: #1e5235;
+            --badge-r-bg: #e5f2ea;
+            --badge-o-fg: #2b4560;
+            --badge-o-bg: #e6eef5;
+        }
+        :root[data-reading="sans"] {
+            --body-font: system-ui, -apple-system, "Segoe UI", sans-serif;
+            --line-height: 1.65;
+            --letter-spacing: 0.012em;
+        }
+        @media (prefers-color-scheme: dark) {
+            :root:not([data-theme="paper"]):not([data-theme="sepia"]) {
+                --bg: #131312;
+                --fg: #e7e5df;
+                --muted: #9a988f;
+                --rule: #2e2e2a;
+                --accent: #8ab4f8;
+                --surface: #1c1c1a;
+                --target-bg: #352d14;
+                --badge-e-fg: #f0a8a8;
+                --badge-e-bg: #3a1d1d;
+                --badge-r-fg: #9bd6b3;
+                --badge-r-bg: #193124;
+                --badge-o-fg: #9ec0e0;
+                --badge-o-bg: #1a2a3a;
+            }
+        }
+        :root[data-theme="dark"] {
+            --bg: #131312;
+            --fg: #e7e5df;
+            --muted: #9a988f;
+            --rule: #2e2e2a;
+            --accent: #8ab4f8;
+            --surface: #1c1c1a;
+            --target-bg: #352d14;
+            --badge-e-fg: #f0a8a8;
+            --badge-e-bg: #3a1d1d;
+            --badge-r-fg: #9bd6b3;
+            --badge-r-bg: #193124;
+            --badge-o-fg: #9ec0e0;
+            --badge-o-bg: #1a2a3a;
+        }
+        :root[data-theme="sepia"] {
+            --bg: #f4eedf;
+            --fg: #2b2419;
+            --muted: #6c5f4c;
+            --rule: #d5c8ad;
+            --accent: #6b3b1e;
+            --surface: #eae1cc;
+            --target-bg: #e7d49c;
+            --badge-e-fg: #6f1d1b;
+            --badge-e-bg: #ead6cf;
+            --badge-r-fg: #1d4d32;
+            --badge-r-bg: #d9e5d5;
+            --badge-o-fg: #274059;
+            --badge-o-bg: #d8e0e6;
+        }
+
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: var(--body-font);
+            font-size: var(--font-size);
+            line-height: var(--line-height);
+            letter-spacing: var(--letter-spacing);
+            color: var(--fg);
+            background: var(--bg);
+            margin: 0;
+            padding: 0;
+        }
+
+        #progress {
+            position: fixed;
+            top: 0; left: 0;
+            height: 2px; width: 0%;
+            background: var(--accent);
+            z-index: 100;
+            transition: width 0.08s linear;
+        }
+
+        /* Top bar */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: var(--bg);
+            border-bottom: 1px solid var(--rule);
+            padding: 0.55rem 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.5rem 0.75rem;
+            font-size: 0.9rem;
+        }
+        .topbar-left, .topbar-right {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+        }
+        .topbar a {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .topbar a:hover { text-decoration: underline; }
+        .ui-btn {
+            font-family: system-ui, -apple-system, sans-serif;
+            font-size: 0.76rem;
+            color: var(--fg);
+            background: var(--surface);
+            border: 1px solid var(--rule);
+            border-radius: 4px;
+            padding: 0.26rem 0.52rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            text-decoration: none;
+            line-height: 1.2;
+        }
+        .ui-btn:hover { border-color: var(--accent); }
+        .ui-btn.active {
+            border-color: var(--accent);
+            color: var(--accent);
+            font-weight: 600;
+        }
+        .lang-switch {
+            display: inline-flex;
+            border: 1px solid var(--rule);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .lang-switch a {
+            font-family: system-ui, -apple-system, sans-serif;
+            font-size: 0.74rem;
+            font-weight: 600;
+            padding: 0.26rem 0.5rem;
+            text-decoration: none;
+            color: var(--muted);
+            background: var(--surface);
+        }
+        .lang-switch a.current {
+            color: var(--bg);
+            background: var(--accent);
+        }
+        .kbd {
+            font-family: ui-monospace, monospace;
+            font-size: 0.68rem;
+            color: var(--muted);
+            border: 1px solid var(--rule);
+            padding: 0 0.25rem;
+            border-radius: 3px;
+        }
+
+        /* Layout */
+        .layout {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem 5rem;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+        @media (min-width: 1120px) {
+            .layout.has-toc {
+                grid-template-columns: 270px minmax(0, 74ch);
+                justify-content: center;
+                gap: 3rem;
+            }
+        }
+        .content-col {
+            max-width: 74ch;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        /* TOC rail */
+        aside.toc-rail {
+            font-size: 0.86rem;
+            line-height: 1.38;
+        }
+        details.toc {
+            background: var(--surface);
+            border: 1px solid var(--rule);
+            border-radius: 4px;
+            padding: 0.7rem 1rem;
+        }
+        details.toc summary {
+            cursor: pointer;
+            font-family: system-ui, -apple-system, sans-serif;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            font-size: 0.72rem;
+            color: var(--muted);
+            user-select: none;
+        }
+        details.toc ul {
+            list-style: none;
+            padding-left: 0.9rem;
+            margin: 0.3rem 0;
+        }
+        details.toc > ul { padding-left: 0; margin-top: 0.65rem; }
+        details.toc li { margin: 0.24rem 0; }
+        details.toc a {
+            color: var(--muted);
+            text-decoration: none;
+            display: block;
+            padding: 0.08rem 0.25rem;
+            border-left: 2px solid transparent;
+        }
+        details.toc a:hover { color: var(--fg); }
+        details.toc a.active {
+            color: var(--accent);
+            font-weight: 600;
+            border-left-color: var(--accent);
+        }
+        @media (min-width: 1120px) {
+            aside.toc-rail {
+                position: sticky;
+                top: 3.6rem;
+                max-height: calc(100vh - 4.8rem);
+                overflow-y: auto;
+                padding-right: 0.5rem;
+            }
+            details.toc {
+                background: transparent;
+                border: none;
+                border-right: 1px solid var(--rule);
+                border-radius: 0;
+                padding: 0 0.75rem 0 0;
+            }
+            details.toc summary { display: none; }
+        }
+
+        /* Document header & controls */
+        .doc-title {
+            text-align: center;
+            font-size: 1.85em;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            margin: 0.2rem 0 0.85rem;
+            padding-bottom: 0.7rem;
+            border-bottom: 2px solid var(--fg);
+        }
+        .doc-meta, .doc-actions, .filter-bar {
+            text-align: center;
+            font-family: system-ui, -apple-system, sans-serif;
+            font-size: 0.76rem;
+            color: var(--muted);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.4rem 0.75rem;
+        }
+        .doc-meta { margin-bottom: 0.75rem; }
+        .doc-actions { margin-bottom: 1rem; }
+        .doc-actions a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+        .doc-actions a:hover { text-decoration: underline; }
+        .filter-bar {
+            margin: 0.5rem 0 1.75rem;
+            padding: 0.5rem 0.75rem;
+            background: var(--surface);
+            border: 1px solid var(--rule);
+            border-radius: 4px;
+            gap: 0.4rem;
+        }
+
+        /* Body typography */
+        main {
+            text-align: justify;
+            hyphens: auto;
+        }
+        h1, h2, h3, h4, main li[id] {
+            scroll-margin-top: 4.2rem;
+        }
+        h1, h2, h3, h4 { text-align: left; }
+        h1 {
+            font-size: 1.48em;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            margin-top: 2.8rem;
+            padding-top: 1.4rem;
+            border-top: 1px solid var(--rule);
+        }
+        h2 {
+            font-size: 1.15em;
+            text-transform: uppercase;
+            letter-spacing: 0.025em;
+            border-bottom: 1px solid var(--fg);
+            padding-bottom: 0.22rem;
+            margin-top: 2.2rem;
+        }
+        h3 {
+            font-size: 1.06em;
+            margin-top: 1.65rem;
+            margin-bottom: 0.4rem;
+        }
+        h4 {
+            font-size: 1.03em;
+            margin-top: 1.4rem;
+            margin-bottom: 0.35rem;
+            padding: 0.14rem 0.35rem;
+            margin-left: -0.35rem;
+            border-radius: 3px;
+            transition: background-color 0.4s ease;
+        }
+        h4:target, main li[id]:target {
+            background-color: var(--target-bg);
+            border-radius: 3px;
+        }
+        main li[id] {
+            padding: 0.08rem 0.25rem;
+            margin-left: -0.25rem;
+            transition: background-color 0.4s ease;
+        }
+        .copy-link, .copy-clause {
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            font-family: inherit;
+            font-size: 0.85em;
+            margin-left: 0.35rem;
+            padding: 0 0.18rem;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 0.15s ease, color 0.15s ease;
+        }
+        h4:hover .copy-link, .copy-link:focus-visible,
+        main li[id]:hover > .copy-clause, .copy-clause:focus-visible { opacity: 1; }
+        .copy-link:hover, .copy-clause:hover { color: var(--accent); }
+        .copy-link.copied, .copy-clause.copied { opacity: 1; color: var(--badge-r-fg); }
+
+        a.art-ref {
+            color: var(--accent);
+            text-decoration: none;
+            border-bottom: 1px dotted color-mix(in srgb, var(--accent) 45%, transparent);
+        }
+        a.art-ref:hover { border-bottom-style: solid; }
+
+        /* Entrenchment badges */
+        .badge {
+            display: inline-block;
+            font-family: system-ui, -apple-system, sans-serif;
+            font-size: 0.67rem;
+            font-weight: 700;
+            line-height: 1;
+            padding: 0.18rem 0.36rem;
+            border-radius: 3px;
+            vertical-align: 0.08em;
+            margin: 0 0.16rem;
+            letter-spacing: 0.02em;
+        }
+        .badge-e { color: var(--badge-e-fg); background: var(--badge-e-bg); }
+        .badge-r { color: var(--badge-r-fg); background: var(--badge-r-bg); }
+        .badge-o { color: var(--badge-o-fg); background: var(--badge-o-bg); }
+
+        ol { padding-left: 1.5rem; margin: 0.35rem 0 1rem; }
+        li { margin-bottom: 0.45rem; }
+        .subclause {
+            display: block;
+            padding-left: 2rem;
+            text-indent: -2rem;
+            margin-top: 0.22rem;
+        }
+        .sub-cont {
+            display: block;
+            padding-left: 2rem;
+            margin-top: 0.22rem;
+        }
+
+        /* Index cards */
+        .code-index {
+            list-style: none;
+            padding: 0;
+            margin: 1.5rem 0 0;
+            display: grid;
+            gap: 0.85rem;
+        }
+        .code-card {
+            display: block;
+            padding: 1rem 1.25rem;
+            background: var(--surface);
+            border: 1px solid var(--rule);
+            border-radius: 5px;
+            text-decoration: none;
+            color: var(--fg);
+            transition: border-color 0.15s ease;
+        }
+        .code-card:hover { border-color: var(--accent); }
+        .code-card-title {
+            font-size: 1.15em;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 0.3rem;
+        }
+        .code-card-meta {
+            font-family: system-ui, -apple-system, sans-serif;
+            font-size: 0.76rem;
+            color: var(--muted);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.35rem 0.8rem;
+            align-items: center;
+        }
+
+        /* Hover preview tooltip */
+        #ref-tooltip {
+            position: fixed;
+            z-index: 200;
+            max-width: 390px;
+            background: var(--bg);
+            color: var(--fg);
+            border: 1px solid var(--accent);
+            border-radius: 6px;
+            padding: 0.65rem 0.85rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.22);
+            pointer-events: none;
+            opacity: 0;
+            transform: translateY(4px);
+            transition: opacity 0.12s ease, transform 0.12s ease;
+            font-family: system-ui, -apple-system, sans-serif;
+            font-size: 0.78rem;
+            line-height: 1.42;
+            text-align: left;
+        }
+        #ref-tooltip.show { opacity: 1; transform: translateY(0); }
+        .tt-head { font-weight: 700; color: var(--accent); margin-bottom: 0.25rem; }
+        .tt-body { color: var(--muted); }
+
+        /* Search modal */
+        dialog#search-modal {
+            width: min(700px, 92vw);
+            max-height: 80vh;
+            padding: 0;
+            border: 1px solid var(--rule);
+            border-radius: 8px;
+            background: var(--bg);
+            color: var(--fg);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.28);
+        }
+        dialog#search-modal::backdrop { background: rgba(0,0,0,0.45); }
+        .search-head {
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid var(--rule);
+            padding: 0.7rem 0.9rem;
+            gap: 0.5rem;
+        }
+        #search-input {
+            flex: 1;
+            font-family: system-ui, -apple-system, sans-serif;
+            font-size: 0.96rem;
+            background: transparent;
+            color: var(--fg);
+            border: none;
+            outline: none;
+        }
+        #search-results {
+            list-style: none;
+            padding: 0.4rem;
+            margin: 0;
+            max-height: 62vh;
+            overflow-y: auto;
+        }
+        #search-results li a {
+            display: block;
+            padding: 0.6rem 0.8rem;
+            border-radius: 4px;
+            text-decoration: none;
+            color: var(--fg);
+        }
+        #search-results li a:hover, #search-results li a:focus {
+            background: var(--surface);
+            outline: none;
+        }
+        .sr-head { font-size: 0.96rem; font-weight: 700; color: var(--accent); }
+        .sr-code {
+            font-family: system-ui, -apple-system, sans-serif;
+            font-size: 0.68rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        .sr-snippet { font-size: 0.86rem; color: var(--muted); margin-top: 0.15rem; }
+        mark { background: var(--target-bg); color: inherit; padding: 0 0.1rem; border-radius: 2px; }
+        .sr-empty {
+            font-family: system-ui, -apple-system, sans-serif;
+            font-size: 0.86rem;
+            color: var(--muted);
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        #to-top {
+            position: fixed;
+            bottom: 1.25rem;
+            right: 1.25rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+        }
+        #to-top.visible { opacity: 1; pointer-events: auto; }
+
+        footer {
+            margin-top: 4rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--rule);
+            font-family: system-ui, -apple-system, sans-serif;
+            font-size: 0.74rem;
+            color: var(--muted);
+            text-align: center;
+        }
+        footer .kb-hints { margin-top: 0.35rem; }
+
+        @media print {
+            #progress, .topbar, aside.toc-rail, .doc-actions, .filter-bar,
+            #to-top, .copy-link, .copy-clause, #ref-tooltip, dialog, footer { display: none !important; }
+            body { background: #fff !important; color: #000 !important; font-size: 10.5pt; }
+            .layout, .layout.has-toc { display: block; max-width: none; padding: 0; }
+            .content-col { max-width: none; }
+            .article-block[hidden], h1[hidden], h2[hidden], h3[hidden], main > p[hidden] { display: block !important; }
+            h1 { page-break-before: always; border-top: none; padding-top: 0; margin-top: 0; }
+            h2, h3, h4 { break-after: avoid; }
+            a.art-ref { color: inherit; border-bottom: none; }
+            .badge { border: 1px solid #999; background: none !important; color: #000 !important; }
+        }
+        @media (max-width: 600px) {
+            .layout { padding: 1.25rem 1rem 4rem; }
+            .topbar { padding: 0.5rem 0.75rem; }
+            .kbd, #font-dec, #font-inc { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div id="progress"></div>
+    <header class="topbar">
+        <div class="topbar-left">
+            <span><strong>Legal System</strong></span>
+            
+        </div>
+        <div class="topbar-right">
+            <button class="ui-btn" id="search-btn" type="button">Search <span class="kbd">/</span></button>
+            <button class="ui-btn" id="font-dec" type="button" title="Decrease font size">A−</button>
+            <button class="ui-btn" id="font-inc" type="button" title="Increase font size">A+</button>
+            <button class="ui-btn" id="reading-btn" type="button" title="Toggle Serif / Sans reading mode">Font</button>
+            <button class="ui-btn" id="theme-btn" type="button" title="Cycle reading theme">Theme</button>
+            <button class="ui-btn" id="print-btn" type="button" title="Print or save PDF">PDF</button>
+        </div>
+    </header>
+
+    <div class="layout ">
+        
+        <div class="content-col">
+            <div class="doc-title">Master Legal Repository</div>
+            <div class="doc-meta"><span>1 Document</span><span>114 Articles</span><span>~26,478 words</span></div>
+            
+            
+            <main>
+                <ul class="code-index"><li><a class="code-card" href="00-constitution.html"><div class="code-card-title">CONSTITUTION OF THE BRAZILIAN FEDERAL REPUBLIC</div><div class="code-card-meta"><span>114 Articles</span><span>~26,478 words</span><span>~106 min read</span><span class="badge badge-e">106 E</span><span class="badge badge-r">5 R</span><span class="badge badge-o">3 O</span></div></a></li></ul>
+            </main>
+            <footer>
+                Brazilian Federal Republic · Master Legal Repository
+                <div class="kb-hints"><span class="kbd">/</span> Search · <span class="kbd">j</span> / <span class="kbd">k</span> Next / Previous Article · <span class="kbd">Esc</span> Close</div>
+            </footer>
+        </div>
+    </div>
+
+    <button class="ui-btn" id="to-top" type="button" title="Back to top">↑ Top</button>
+    <div id="ref-tooltip" role="tooltip"></div>
+
+    <dialog id="search-modal">
+        <div class="search-head">
+            <input id="search-input" type="search" placeholder="Search articles, numbers (e.g. 1.2.3.1), or keywords…" autocomplete="off">
+            <button class="ui-btn" id="search-close" type="button">Esc</button>
+        </div>
+        <ul id="search-results"></ul>
+    </dialog>
+
+    <script src="search-index.js"></script>
+    <script>
+    (function () {
+        const root = document.documentElement;
+
+        // Theme cycle: paper -> dark -> sepia
+        const themes = ["paper", "dark", "sepia"];
+        const themeBtn = document.getElementById("theme-btn");
+        function labelTheme() {
+            const cur = root.getAttribute("data-theme") || "auto";
+            themeBtn.textContent = cur.charAt(0).toUpperCase() + cur.slice(1);
+        }
+        labelTheme();
+        themeBtn.addEventListener("click", () => {
+            const cur = root.getAttribute("data-theme");
+            const next = themes[(themes.indexOf(cur) + 1) % themes.length];
+            root.setAttribute("data-theme", next);
+            localStorage.setItem("legal-theme", next);
+            labelTheme();
+        });
+
+        // Font size A- / A+
+        function changeFontSize(delta) {
+            const current = parseInt(getComputedStyle(body).fontSize, 10) || 19;
+            const next = Math.min(25, Math.max(15, current + delta));
+            root.style.setProperty("--font-size", next + "px");
+            localStorage.setItem("legal-font-size", String(next));
+        }
+        const body = document.body;
+        document.getElementById("font-dec")?.addEventListener("click", () => changeFontSize(-1));
+        document.getElementById("font-inc")?.addEventListener("click", () => changeFontSize(1));
+
+        // Serif / Sans reading mode toggle
+        const readingBtn = document.getElementById("reading-btn");
+        function labelReading() {
+            readingBtn.textContent = root.getAttribute("data-reading") === "sans" ? "Sans" : "Serif";
+        }
+        labelReading();
+        readingBtn.addEventListener("click", () => {
+            if (root.getAttribute("data-reading") === "sans") {
+                root.removeAttribute("data-reading");
+                localStorage.setItem("legal-reading", "serif");
+            } else {
+                root.setAttribute("data-reading", "sans");
+                localStorage.setItem("legal-reading", "sans");
+            }
+            labelReading();
+        });
+
+        // Print / PDF
+        document.getElementById("print-btn")?.addEventListener("click", () => window.print());
+
+        // Preserve current #anchor when switching languages
+        document.querySelectorAll(".lang-switch a[href]").forEach(a => {
+            a.addEventListener("click", () => {
+                if (location.hash) a.href = a.href.split("#")[0] + location.hash;
+            });
+        });
+
+        // Reading progress & back-to-top
+        const bar = document.getElementById("progress");
+        const topBtn = document.getElementById("to-top");
+        const tooltip = document.getElementById("ref-tooltip");
+        window.addEventListener("scroll", () => {
+            const h = document.documentElement;
+            const max = h.scrollHeight - h.clientHeight;
+            bar.style.width = max > 0 ? ((h.scrollTop / max) * 100).toFixed(1) + "%" : "0%";
+            topBtn.classList.toggle("visible", h.scrollTop > 500);
+            tooltip.classList.remove("show");
+        }, { passive: true });
+        topBtn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+
+        // Keep desktop TOC expanded automatically
+        const tocDetails = document.querySelector("details.toc");
+        if (tocDetails && window.matchMedia("(min-width: 1120px)").matches) {
+            tocDetails.setAttribute("open", "");
+        }
+
+        // Scroll-spy for TOC
+        if (tocDetails && "IntersectionObserver" in window) {
+            const links = new Map();
+            tocDetails.querySelectorAll("a[href^='#']").forEach(a => links.set(a.getAttribute("href").slice(1), a));
+            const headings = Array.from(document.querySelectorAll("main h1[id], main h2[id], main h3[id]"));
+            if (headings.length) {
+                const observer = new IntersectionObserver(entries => {
+                    const visible = entries.filter(e => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+                    if (!visible.length) return;
+                    const id = visible[0].target.id;
+                    links.forEach(l => l.classList.remove("active"));
+                    const active = links.get(id);
+                    if (active) active.classList.add("active");
+                }, { rootMargin: "-15% 0px -75% 0px" });
+                headings.forEach(h => observer.observe(h));
+            }
+        }
+
+        // Copy permanent Article / Clause citation link (file:// safe)
+        document.querySelectorAll(".copy-link, .copy-clause").forEach(btn => {
+            btn.addEventListener("click", e => {
+                e.stopPropagation();
+                const url = location.href.split("#")[0] + "#" + btn.dataset.anchor;
+                navigator.clipboard?.writeText(url).then(() => {
+                    const orig = btn.textContent;
+                    btn.textContent = "✓";
+                    btn.classList.add("copied");
+                    setTimeout(() => { btn.textContent = orig; btn.classList.remove("copied"); }, 1100);
+                });
+            });
+        });
+
+        // Entrenchment tier filter bar
+        const filterBtns = Array.from(document.querySelectorAll("[data-filter]"));
+        if (filterBtns.length) {
+            const blocks = Array.from(document.querySelectorAll(".article-block"));
+            const nodes = Array.from(document.querySelectorAll("main > h1, main > h2, main > h3, main > .article-block"));
+            const rank = tag => ({ H1: 1, H2: 2, H3: 3, SECTION: 4 }[tag] || 4);
+
+            function applyFilter(tier) {
+                blocks.forEach(b => { b.hidden = tier !== "ALL" && b.dataset.tier !== tier; });
+                for (let i = 0; i < nodes.length; i++) {
+                    const el = nodes[i];
+                    if (el.tagName === "SECTION") continue;
+                    const r = rank(el.tagName);
+                    let hasVisible = false;
+                    for (let j = i + 1; j < nodes.length; j++) {
+                        if (rank(nodes[j].tagName) <= r) break;
+                        if (nodes[j].tagName === "SECTION" && !nodes[j].hidden) { hasVisible = true; break; }
+                    }
+                    el.hidden = (tier !== "ALL") && !hasVisible;
+                }
+                document.querySelectorAll("main > p").forEach(p => { p.hidden = tier !== "ALL"; });
+                filterBtns.forEach(b => b.classList.toggle("active", b.dataset.filter === tier));
+            }
+            filterBtns.forEach(btn => btn.addEventListener("click", () => applyFilter(btn.dataset.filter)));
+        }
+
+        // Hover preview tooltip on cross-reference links
+        const idx = window.SEARCH_INDEX || [];
+        const byNum = new Map();
+        const curFile = location.pathname.split("/").pop();
+        for (const item of idx) {
+            if (!byNum.has(item.num) || item.file === curFile) byNum.set(item.num, item);
+        }
+        function showTooltip(el) {
+            const num = el.dataset.num;
+            const entry = byNum.get(num);
+            if (!entry) return;
+            tooltip.innerHTML = `<div class="tt-head">${escHtml(entry.title)}</div><div class="tt-body">${escHtml(entry.text.slice(0, 260))}${entry.text.length > 260 ? "…" : ""}</div>`;
+            const rect = el.getBoundingClientRect();
+            const ttW = 390;
+            let left = rect.left;
+            if (left + ttW > window.innerWidth - 16) left = Math.max(12, window.innerWidth - ttW - 16);
+            const showAbove = rect.bottom + 150 > window.innerHeight;
+            tooltip.style.left = left + "px";
+            tooltip.style.top = (showAbove ? Math.max(12, rect.top - 12 - Math.min(180, tooltip.offsetHeight || 120)) : rect.bottom + 8) + "px";
+            tooltip.classList.add("show");
+        }
+        function hideTooltip() { tooltip.classList.remove("show"); }
+        document.querySelectorAll("a.art-ref[data-num]").forEach(a => {
+            a.addEventListener("mouseenter", () => showTooltip(a));
+            a.addEventListener("focus", () => showTooltip(a));
+            a.addEventListener("mouseleave", hideTooltip);
+            a.addEventListener("blur", hideTooltip);
+        });
+
+        // Instant client-side search
+        const modal = document.getElementById("search-modal");
+        const input = document.getElementById("search-input");
+        const results = document.getElementById("search-results");
+
+        function escHtml(s) {
+            return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+        }
+        function escRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+
+        function renderSearch(q) {
+            const term = q.trim().toLowerCase();
+            if (!term) {
+                results.innerHTML = `<li class="sr-empty">${idx.length} indexed articles. Type an article number or keyword.</li>`;
+                return;
+            }
+            const tokens = term.split(/\s+/);
+            const matches = [];
+            for (const item of idx) {
+                const hay = (item.num + " " + item.title + " " + item.text).toLowerCase();
+                if (!tokens.every(t => hay.includes(t))) continue;
+                const score = (item.num.toLowerCase().includes(term) ? 100 : 0) + (item.title.toLowerCase().includes(term) ? 40 : 0);
+                matches.push({ item, score });
+            }
+            matches.sort((a, b) => b.score - a.score);
+            if (!matches.length) {
+                results.innerHTML = `<li class="sr-empty">No articles matched “${escHtml(q)}”.</li>`;
+                return;
+            }
+            const re = new RegExp("(" + tokens.map(escRe).join("|") + ")", "gi");
+            results.innerHTML = matches.slice(0, 30).map(({ item }) => {
+                const pos = Math.max(0, item.text.toLowerCase().indexOf(tokens[0]) - 50);
+                const rawSnip = (pos > 0 ? "…" : "") + item.text.slice(pos, pos + 165) + (pos + 165 < item.text.length ? "…" : "");
+                const snip = escHtml(rawSnip).replace(re, "<mark>$1</mark>");
+                const head = escHtml(item.title).replace(re, "<mark>$1</mark>");
+                return `<li><a href="${item.file}#${item.id}">
+                    <div class="sr-code">${escHtml(item.code)}</div>
+                    <div class="sr-head">${head}</div>
+                    <div class="sr-snippet">${snip}</div>
+                </a></li>`;
+            }).join("");
+        }
+
+        function openSearch() {
+            modal.showModal();
+            input.value = "";
+            renderSearch("");
+            input.focus();
+        }
+        document.getElementById("search-btn").addEventListener("click", openSearch);
+        document.getElementById("search-close").addEventListener("click", () => modal.close());
+        modal.addEventListener("click", e => { if (e.target === modal) modal.close(); });
+        input.addEventListener("input", () => renderSearch(input.value));
+        results.addEventListener("click", () => modal.close());
+
+        // Keyboard shortcuts: / or Ctrl+K search, j/k next/prev article, Esc close
+        function jumpArticle(dir) {
+            const arts = Array.from(document.querySelectorAll(".article-block:not([hidden]) > h4"));
+            if (!arts.length) return;
+            const curY = window.scrollY + 80;
+            let idxPos = arts.findIndex(h => h.getBoundingClientRect().top + window.scrollY > curY);
+            if (idxPos === -1) idxPos = arts.length;
+            const target = dir > 0 ? arts[Math.min(arts.length - 1, idxPos)] : arts[Math.max(0, idxPos - 2)];
+            if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+        document.addEventListener("keydown", e => {
+            const typing = ["INPUT", "TEXTAREA"].includes(document.activeElement.tagName);
+            if ((e.key === "/" && !typing) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) {
+                e.preventDefault();
+                openSearch();
+            } else if (e.key === "Escape") {
+                hideTooltip();
+            } else if (!typing && !modal.open && !e.ctrlKey && !e.metaKey && !e.altKey) {
+                if (e.key === "j") jumpArticle(1);
+                if (e.key === "k") jumpArticle(-1);
+            }
+        });
+    })();
+    </script>
+</body>
+</html>
