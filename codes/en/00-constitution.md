@@ -141,7 +141,7 @@ This Constitution establishes the federal polity of the Brazilian Federal Republ
    (a) safe, healthy, hazard-controlled, and non-degrading working conditions;
    (b) strict, objective statutory maximum ceilings on working duration, mandatory periodic rest, and paid leave;
    (c) immediate refusal of unsafe, harmful, or unlawful work without penalty or loss of standing; and
-   (d) complete protection against retaliation, blacklisting, collusive refusal of employment or membership, or deprivation of livelihood for reporting demonstrable harm or fiduciary breaches, or for exercising collective peaceful withdrawal of labour.
+   (d) complete protection against retaliation, exclusionary registries, collusive refusal of employment or membership, or deprivation of livelihood for reporting demonstrable harm or fiduciary breaches, or for exercising collective peaceful withdrawal of labour.
 
 #### Article 1.2.1.3 [E] — Right of Proportionate Defence Against Imminent Unlawful Physical Harm
 
