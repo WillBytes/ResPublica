@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Side-by-Side Comparison</title>
+<style>
+  html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; }
+  .bar { height: 42px; display: flex; align-items: center; gap: 1rem; padding: 0 1rem; border-bottom: 1px solid #ccc; background: #f2f1ec; font-size: 0.85rem; }
+  .bar a { color: #1d3557; text-decoration: none; font-weight: 600; }
+  .panes { display: grid; grid-template-columns: 1fr 1fr; height: calc(100% - 42px); }
+  iframe { width: 100%; height: 100%; border: 0; border-right: 1px solid #ccc; }
+  iframe:last-child { border-right: 0; }
+</style>
+</head>
+<body>
+<div class="bar"><a href="en/index.html">← Index (EN)</a><a href="pt/index.html">← Índice (PT)</a><span>Side-by-side: <strong>EN</strong> / <strong>PT</strong></span></div>
+<div class="panes"><iframe id="left"></iframe><iframe id="right"></iframe></div>
+<script>
+  const MAP = {"00": {"en": "00-constitution.html", "pt": "00-constituicao.html"}};
+  const code = new URLSearchParams(location.search).get("code") || "00";
+  const entry = MAP[code] || MAP["00"];
+  const h = location.hash || "";
+  document.getElementById("left").src = "en/" + entry["en"] + h;
+  document.getElementById("right").src = "pt/" + entry["pt"] + h;
+</script>
+</body></html>

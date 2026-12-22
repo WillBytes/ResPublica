@@ -15,17 +15,60 @@ GITHUB_REPO = "https://github.com/YOUR_USERNAME/legal-system"
 GITHUB_BRANCH = "main"
 SITE_URL = "https://YOUR_USERNAME.github.io/legal-system"
 
-TIER_LABELS = {
-    "E": "Eternity Provision",
-    "R": "Ratchet Provision",
-    "O": "Ordinary Provision",
+LANG_UI = {
+    "en": {
+        "short": "EN",
+        "index_title": "Master Legal Repository",
+        "back": "← Legal System Index",
+        "brand": "Legal System",
+        "contents": "Contents",
+        "articles": "Articles",
+        "words": "words",
+        "read": "min read",
+        "doc_s": "Document",
+        "doc_p": "Documents",
+        "filter": "Filter:",
+        "all": "All",
+        "compare": "Compare",
+        "source": "View Source (.md)",
+        "history": "Amendment History",
+        "tiers": {"E": "Eternity", "R": "Ratchet", "O": "Ordinary"},
+        "tier_full": {
+            "E": "Eternity Provision",
+            "R": "Ratchet Provision",
+            "O": "Ordinary Provision",
+        },
+        "copy_art": "Copy link to Article",
+        "copy_clause": "Copy link to clause",
+    },
+    "pt": {
+        "short": "PT",
+        "index_title": "Repositório Legal Mestre",
+        "back": "← Índice do Sistema Legal",
+        "brand": "Sistema Legal",
+        "contents": "Sumário",
+        "articles": "Artigos",
+        "words": "palavras",
+        "read": "min de leitura",
+        "doc_s": "Documento",
+        "doc_p": "Documentos",
+        "filter": "Filtrar:",
+        "all": "Todos",
+        "compare": "Comparar",
+        "source": "Ver Fonte (.md)",
+        "history": "Histórico de Emendas",
+        "tiers": {"E": "Eternidade", "R": "Retenção", "O": "Ordinária"},
+        "tier_full": {
+            "E": "Disposição de Eternidade",
+            "R": "Disposição de Retenção Progressiva",
+            "O": "Disposição Ordinária",
+        },
+        "copy_art": "Copiar link para o Artigo",
+        "copy_clause": "Copiar link para a cláusula",
+    },
 }
 
-LANG_LABELS = {
-    "en": {"short": "EN", "name": "English", "index_title": "Master Legal Repository", "back": "← Legal System Index"},
-    "pt": {"short": "PT", "name": "Português", "index_title": "Repositório Legal Mestre", "back": "← Índice do Sistema Legal"},
-}
-
+CODE_KEY_RE = re.compile(r"^(\d+)-")
 FRONTMATTER_RE = re.compile(r"^---\s*\n(.*?)\n---\s*\n", re.DOTALL)
 TITLE_RE = re.compile(r'^title:\s*["\']?(.*?)["\']?\s*$', re.MULTILINE)
 SUBCLAUSE_RE = re.compile(r"^(\s{2,})(\([a-z]+\)\s+.+)$")
@@ -39,6 +82,15 @@ TAG_SPLIT_RE = re.compile(r"(<(?:a|h[1-6]|button)\b[^>]*>.*?</(?:a|h[1-6]|button
 ART_REF_RE = re.compile(r"(?<!\d)(\d+\.\d+\.\d+\.\d+)(?:\((\d+)\))?(?!\d)")
 EXPLICIT_REF_RE = re.compile(r"\b(?:Article|Artigo)\s+(\d+\.\d+\.\d+\.\d+)\b", re.IGNORECASE)
 TAG_STRIP_RE = re.compile(r"<[^>]+>")
+
+
+def ui(lang: str) -> dict:
+    return LANG_UI.get(lang, LANG_UI["en"])
+
+
+def doc_key(stem: str) -> str:
+    m = CODE_KEY_RE.match(stem)
+    return m.group(1) if m else stem
 
 
 def configured(url: str) -> bool:
@@ -74,10 +126,16 @@ def strip_text(raw_html: str) -> str:
     return re.sub(r"\s+", " ", html.unescape(TAG_STRIP_RE.sub(" ", raw_html))).strip()
 
 
-def add_clause_anchors(chunk_html: str, art_num: str, anchor: str, out_file: str,
-                       clause_registry: set[str]) -> str:
-    """Assign #art-X-Y-Z-W-N IDs and ¶ copy buttons to every numbered clause <li>."""
+def add_clause_anchors(
+    chunk_html: str,
+    art_num: str,
+    anchor: str,
+    out_file: str,
+    lang: str,
+    clause_registry: set[str],
+) -> str:
     idx = 0
+    copy_label = ui(lang)["copy_clause"]
 
     def repl(m: re.Match) -> str:
         nonlocal idx
@@ -88,7 +146,7 @@ def add_clause_anchors(chunk_html: str, art_num: str, anchor: str, out_file: str
             clause_registry.add(f"{art_num}:{idx}")
         btn = (
             f'<button class="copy-clause" type="button" data-anchor="{cid}" '
-            f'title="Copy link to clause ({idx})">¶</button>'
+            f'title="{copy_label} ({idx})">¶</button>'
         )
         return f'<li id="{cid}">{m.group(1)}{btn}</li>'
 
@@ -99,6 +157,7 @@ def process_articles(
     html_body: str,
     out_file: str,
     code_title: str,
+    lang: str,
     registry: dict[str, tuple[str, str]],
     clause_registry: set[str],
     search_index: list[dict],
@@ -106,6 +165,8 @@ def process_articles(
     counts = {"articles": 0, "E": 0, "R": 0, "O": 0}
     art_nums: set[str] = set()
     parts = H4_SPLIT_RE.split(html_body)
+    tier_full = ui(lang)["tier_full"]
+    copy_art = ui(lang)["copy_art"]
     out = []
 
     i = 0
@@ -127,7 +188,7 @@ def process_articles(
         art_num = am.group(1)
         tier = am.group(2)
         tail_raw = am.group(3)
-        word = inner_plain.split()[0]  # "Article" or "Artigo"
+        word = inner_plain.split()[0]
         anchor = f"art-{art_num.replace('.', '-')}"
         counts["articles"] += 1
         art_nums.add(art_num)
@@ -140,22 +201,21 @@ def process_articles(
 
         badge = ""
         if tier:
-            label = TIER_LABELS[tier]
+            label = tier_full[tier]
             badge = f' <span class="badge badge-{tier.lower()}" title="{label}">{tier}</span>'
 
         new_h4 = (
             f'<h4 id="{anchor}">{html.escape(word + " " + art_num)}{badge}{html.escape(tail_raw)}'
             f'<button class="copy-link" type="button" data-anchor="{anchor}" '
-            f'title="Copy link to {word} {art_num}">§</button></h4>'
+            f'title="{copy_art} {art_num}">§</button></h4>'
         )
 
-        # Split following content cleanly before next Book/Subtitle/Chapter heading
         next_chunk = parts[i + 1] if i + 1 < len(parts) else ""
         split_next = NEXT_HEADING_RE.split(next_chunk, maxsplit=1)
         article_body = split_next[0]
         remainder = "".join(split_next[1:]) if len(split_next) > 1 else ""
 
-        article_body = add_clause_anchors(article_body, art_num, anchor, out_file, clause_registry)
+        article_body = add_clause_anchors(article_body, art_num, anchor, out_file, lang, clause_registry)
 
         tier_attr = tier if tier else "NONE"
         out.append(f'<section class="article-block" data-tier="{tier_attr}">{new_h4}{article_body}</section>')
@@ -178,13 +238,14 @@ def process_articles(
 def autolink_references(
     html_body: str,
     out_file: str,
+    lang: str,
     registry: dict[str, tuple[str, str]],
     clause_registry: set[str],
     warnings: list[str],
 ) -> str:
     for num in EXPLICIT_REF_RE.findall(strip_text(html_body)):
         if f"{out_file}:{num}" not in registry and num not in registry:
-            warnings.append(f"{out_file}: unresolved reference 'Article {num}'")
+            warnings.append(f"{lang}/{out_file}: unresolved reference '{num}'")
 
     def replace_num(m: re.Match) -> str:
         num = m.group(1)
@@ -205,12 +266,13 @@ def autolink_references(
     return "".join(tokens)
 
 
-def render_meta_bar(word_count: int, counts: dict) -> str:
+def render_meta_bar(word_count: int, counts: dict, lang: str) -> str:
+    u = ui(lang)
     read_min = max(1, round(word_count / 250))
     pieces = [
-        f'<span>{counts["articles"]} Articles</span>',
-        f'<span>~{word_count:,} words</span>',
-        f'<span>~{read_min} min read</span>',
+        f'<span>{counts["articles"]} {u["articles"]}</span>',
+        f'<span>~{word_count:,} {u["words"]}</span>',
+        f'<span>~{read_min} {u["read"]}</span>',
     ]
     if counts["E"]:
         pieces.append(f'<span class="badge badge-e">{counts["E"]} E</span>')
@@ -221,28 +283,36 @@ def render_meta_bar(word_count: int, counts: dict) -> str:
     return "".join(pieces)
 
 
-def render_filter_bar(counts: dict) -> str:
+def render_filter_bar(counts: dict, lang: str) -> str:
     active_tiers = sum(1 for t in ("E", "R", "O") if counts[t] > 0)
     if active_tiers < 2:
         return ""
-    btns = [f'<button class="ui-btn active" type="button" data-filter="ALL">All ({counts["articles"]})</button>']
-    for t, label in (("E", "Eternity"), ("R", "Ratchet"), ("O", "Ordinary")):
+    u = ui(lang)
+    btns = [f'<button class="ui-btn active" type="button" data-filter="ALL">{u["all"]} ({counts["articles"]})</button>']
+    for t in ("E", "R", "O"):
         if counts[t]:
-            btns.append(f'<button class="ui-btn" type="button" data-filter="{t}">{label} [{t}] ({counts[t]})</button>')
-    return f'<div class="filter-bar"><span>Filter:</span>{"".join(btns)}</div>'
+            btns.append(f'<button class="ui-btn" type="button" data-filter="{t}">{u["tiers"][t]} [{t}] ({counts[t]})</button>')
+    return f'<div class="filter-bar"><span>{u["filter"]}</span>{"".join(btns)}</div>'
 
 
-def render_lang_switch(cur_lang: str, out_file: str, available_langs: list[str], compare_available: bool) -> str:
+def render_lang_switch(
+    cur_lang: str,
+    key: str,
+    available_langs: list[str],
+    file_map: dict[str, dict[str, str]],
+) -> str:
     if len(available_langs) < 2:
         return ""
     links = []
     for lg in available_langs:
-        label = LANG_LABELS.get(lg, {"short": lg.upper()})["short"]
+        label = ui(lg)["short"]
         cls = "current" if lg == cur_lang else ""
-        links.append(f'<a class="{cls}" href="../{lg}/{out_file}">{label}</a>')
+        target = "index.html" if key == "index" else file_map.get(key, {}).get(lg, "index.html")
+        links.append(f'<a class="{cls}" href="../{lg}/{target}">{label}</a>')
     switch = f'<div class="lang-switch">{"".join(links)}</div>'
-    if compare_available and out_file != "index.html":
-        switch += f' <a class="ui-btn" href="../compare.html?doc={out_file}" title="Side-by-side comparison">Compare</a>'
+    if key != "index" and len(file_map.get(key, {})) >= 2:
+        cmp_label = ui(cur_lang)["compare"]
+        switch += f' <a class="ui-btn" href="../compare.html?code={key}" title="{cmp_label}">{cmp_label}</a>'
     return switch
 
 
@@ -261,11 +331,11 @@ def render_page(
     lang_switch_html: str = "",
     show_back: bool = True,
 ) -> str:
-    back_text = LANG_LABELS.get(lang, LANG_LABELS["en"])["back"]
-    nav_html = f'<a href="index.html">{back_text}</a>' if show_back else '<span><strong>Legal System</strong></span>'
+    u = ui(lang)
+    nav_html = f'<a href="index.html">{u["back"]}</a>' if show_back else f'<span><strong>{u["brand"]}</strong></span>'
     has_toc = bool(toc_html and "<li" in toc_html)
     toc_block = (
-        f'<aside class="toc-rail"><details class="toc"><summary>Contents</summary>{toc_html}</details></aside>'
+        f'<aside class="toc-rail"><details class="toc"><summary>{u["contents"]}</summary>{toc_html}</details></aside>'
         if has_toc else ""
     )
     meta_block = f'<div class="doc-meta">{meta_html}</div>' if meta_html else ""
@@ -288,10 +358,15 @@ def render_page(
     )
 
 
-def write_compare_page(langs: list[str]) -> None:
+def write_compare_page(langs: list[str], file_map: dict[str, dict[str, str]]) -> None:
     if len(langs) < 2:
         return
     a, b = langs[0], langs[1]
+    shared = {k: v for k, v in sorted(file_map.items()) if a in v and b in v}
+    if not shared:
+        return
+    default_key = next(iter(shared))
+    map_json = json.dumps(shared, ensure_ascii=False)
     page = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -307,13 +382,15 @@ def write_compare_page(langs: list[str]) -> None:
 </style>
 </head>
 <body>
-<div class="bar"><a href="{a}/index.html">← Index</a><span>Side-by-side: <strong>{a.upper()}</strong> / <strong>{b.upper()}</strong></span></div>
+<div class="bar"><a href="{a}/index.html">← Index ({a.upper()})</a><a href="{b}/index.html">← Índice ({b.upper()})</a><span>Side-by-side: <strong>{a.upper()}</strong> / <strong>{b.upper()}</strong></span></div>
 <div class="panes"><iframe id="left"></iframe><iframe id="right"></iframe></div>
 <script>
-  const doc = new URLSearchParams(location.search).get("doc") || "00-constitution.html";
+  const MAP = {map_json};
+  const code = new URLSearchParams(location.search).get("code") || "{default_key}";
+  const entry = MAP[code] || MAP["{default_key}"];
   const h = location.hash || "";
-  document.getElementById("left").src = "{a}/" + doc + h;
-  document.getElementById("right").src = "{b}/" + doc + h;
+  document.getElementById("left").src = "{a}/" + entry["{a}"] + h;
+  document.getElementById("right").src = "{b}/" + entry["{b}"] + h;
 </script>
 </body></html>
 """
@@ -355,9 +432,12 @@ def build_site() -> None:
     with open(TEMPLATE_FILE, "r", encoding="utf-8") as f:
         template = f.read()
 
-    # Discover language directories under codes/
     langs = sorted(
-        [d for d in os.listdir(CODES_DIR) if os.path.isdir(os.path.join(CODES_DIR, d)) and glob.glob(os.path.join(CODES_DIR, d, "*.md"))],
+        [
+            d for d in os.listdir(CODES_DIR)
+            if os.path.isdir(os.path.join(CODES_DIR, d))
+            and glob.glob(os.path.join(CODES_DIR, d, "*.md"))
+        ],
         key=lambda x: (0 if x == "en" else 1, x),
     )
     if not langs:
@@ -366,12 +446,19 @@ def build_site() -> None:
             f"Move your files into {CODES_DIR}/en/ (e.g. mkdir -p codes/en && mv codes/*.md codes/en/)."
         )
 
+    # Pre-scan all languages to map numeric code keys (00, 01, ...) to translated filenames
+    file_map: dict[str, dict[str, str]] = {}
+    for lg in langs:
+        for p in sorted(glob.glob(os.path.join(CODES_DIR, lg, "*.md"))):
+            stem = os.path.splitext(os.path.basename(p))[0]
+            file_map.setdefault(doc_key(stem), {})[lg] = f"{stem}.html"
+
     all_warnings: list[str] = []
     art_sets_by_lang: dict[str, dict[str, set[str]]] = {}
     sitemap_urls: list[str] = []
-    compare_ok = len(langs) >= 2
 
     for lang in langs:
+        u = ui(lang)
         in_dir = os.path.join(CODES_DIR, lang)
         out_dir = os.path.join(DOCS_DIR, lang)
         os.makedirs(out_dir, exist_ok=True)
@@ -386,6 +473,7 @@ def build_site() -> None:
         for path in md_files:
             filename = os.path.basename(path)
             stem = os.path.splitext(filename)[0]
+            key = doc_key(stem)
             out_name = f"{stem}.html"
             fallback_title = stem.replace("-", " ").title()
 
@@ -398,12 +486,13 @@ def build_site() -> None:
             md = markdown.Markdown(extensions=["sane_lists", TocExtension(toc_depth="1-3", permalink=False)])
             html_body = md.convert(body)
             html_body, counts, art_nums = process_articles(
-                html_body, out_name, title, registry, clause_registry, search_index
+                html_body, out_name, title, lang, registry, clause_registry, search_index
             )
             word_count = len(strip_text(html_body).split())
-            art_sets_by_lang[lang][out_name] = art_nums
+            art_sets_by_lang[lang][key] = art_nums
 
             docs_data.append({
+                "key": key,
                 "src": filename,
                 "file": out_name,
                 "title": title,
@@ -415,21 +504,21 @@ def build_site() -> None:
 
         index_cards = []
         for doc in docs_data:
-            linked_html = autolink_references(doc["html"], doc["file"], registry, clause_registry, all_warnings)
-            meta_html = render_meta_bar(doc["words"], doc["counts"])
-            filter_html = render_filter_bar(doc["counts"])
-            lang_switch_html = render_lang_switch(lang, doc["file"], langs, compare_ok)
+            linked_html = autolink_references(doc["html"], doc["file"], lang, registry, clause_registry, all_warnings)
+            meta_html = render_meta_bar(doc["words"], doc["counts"], lang)
+            filter_html = render_filter_bar(doc["counts"], lang)
+            lang_switch_html = render_lang_switch(lang, doc["key"], langs, file_map)
 
             actions_html = ""
             if configured(GITHUB_REPO):
                 rel = f"codes/{lang}/{doc['src']}"
                 actions_html = (
-                    f'<a href="{GITHUB_REPO}/blob/{GITHUB_BRANCH}/{rel}">View Source (.md)</a> · '
-                    f'<a href="{GITHUB_REPO}/commits/{GITHUB_BRANCH}/{rel}">Amendment History</a>'
+                    f'<a href="{GITHUB_REPO}/blob/{GITHUB_BRANCH}/{rel}">{u["source"]}</a> · '
+                    f'<a href="{GITHUB_REPO}/commits/{GITHUB_BRANCH}/{rel}">{u["history"]}</a>'
                 )
 
             og_url = f"{SITE_URL}/{lang}/{doc['file']}" if configured(SITE_URL) else ""
-            og_desc = f"{doc['title']} — {doc['counts']['articles']} Articles, ~{doc['words']:,} words."
+            og_desc = f"{doc['title']} — {doc['counts']['articles']} {u['articles']}, ~{doc['words']:,} {u['words']}."
             if og_url:
                 sitemap_urls.append(og_url)
 
@@ -456,7 +545,7 @@ def build_site() -> None:
                 f'<div class="code-card-meta">{meta_html}</div>'
                 f'</a></li>'
             )
-            print(f"Built: {lang}/{doc['file']} ({doc['counts']['articles']} articles, ~{doc['words']:,} words)")
+            print(f"Built: {lang}/{doc['file']} ({doc['counts']['articles']} {u['articles'].lower()}, ~{doc['words']:,} {u['words']})")
 
         with open(os.path.join(out_dir, "search-index.js"), "w", encoding="utf-8") as f:
             f.write("window.SEARCH_INDEX = ")
@@ -465,8 +554,8 @@ def build_site() -> None:
 
         total_arts = sum(d["counts"]["articles"] for d in docs_data)
         total_words = sum(d["words"] for d in docs_data)
-        idx_title = LANG_LABELS.get(lang, LANG_LABELS["en"])["index_title"]
-        idx_meta = f"<span>{len(docs_data)} Document{'s' if len(docs_data) != 1 else ''}</span><span>{total_arts} Articles</span><span>~{total_words:,} words</span>"
+        doc_word = u["doc_s"] if len(docs_data) == 1 else u["doc_p"]
+        idx_meta = f"<span>{len(docs_data)} {doc_word}</span><span>{total_arts} {u['articles']}</span><span>~{total_words:,} {u['words']}</span>"
         idx_url = f"{SITE_URL}/{lang}/index.html" if configured(SITE_URL) else ""
         if idx_url:
             sitemap_urls.append(idx_url)
@@ -474,36 +563,38 @@ def build_site() -> None:
         index_page = render_page(
             template,
             lang=lang,
-            title=idx_title,
+            title=u["index_title"],
             content=f'<ul class="code-index">{"".join(index_cards)}</ul>',
-            og_desc=f"{idx_title} of the Brazilian Federal Republic.",
+            og_desc=f"{u['index_title']} — Brazilian Federal Republic.",
             og_url=idx_url,
             meta_html=idx_meta,
-            lang_switch_html=render_lang_switch(lang, "index.html", langs, False),
+            lang_switch_html=render_lang_switch(lang, "index", langs, file_map),
             show_back=False,
         )
         with open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8") as f:
             f.write(index_page)
         print(f"Built: {lang}/index.html + {lang}/search-index.js ({len(search_index)} entries)")
 
-    # Translation parity lint across languages
+    # Translation parity lint across languages (matched by numeric prefix key)
     if len(langs) >= 2:
         base = langs[0]
         for other in langs[1:]:
-            for fname, base_arts in art_sets_by_lang[base].items():
-                other_arts = art_sets_by_lang[other].get(fname)
+            for key, base_arts in art_sets_by_lang[base].items():
+                other_arts = art_sets_by_lang[other].get(key)
+                base_name = file_map[key].get(base, key)
                 if other_arts is None:
-                    all_warnings.append(f"translation missing: {other}/{fname}")
+                    all_warnings.append(f"translation missing in {other}/ for code '{key}' ({base}/{base_name})")
                     continue
+                other_name = file_map[key].get(other, key)
                 missing = sorted(base_arts - other_arts)
                 extra = sorted(other_arts - base_arts)
                 if missing:
-                    all_warnings.append(f"{other}/{fname} missing articles vs {base}: {', '.join(missing[:8])}")
+                    all_warnings.append(f"{other}/{other_name} missing articles vs {base}/{base_name}: {', '.join(missing[:8])}")
                 if extra:
-                    all_warnings.append(f"{other}/{fname} extra articles vs {base}: {', '.join(extra[:8])}")
+                    all_warnings.append(f"{other}/{other_name} extra articles vs {base}/{base_name}: {', '.join(extra[:8])}")
 
     write_root_index(langs)
-    write_compare_page(langs)
+    write_compare_page(langs, file_map)
     write_sitemap(sitemap_urls)
 
     if not configured(GITHUB_REPO) or not configured(SITE_URL):
