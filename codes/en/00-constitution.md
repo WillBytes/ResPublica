@@ -135,7 +135,7 @@ This Constitution establishes the federal polity of the Brazilian Federal Republ
 1. Every human being holds inviolable personal autonomy over:
    (a) reproductive self-determination, bodily decisions, and the right to accept or refuse any medical treatment, including voluntary end-of-life decisions exercised under explicit, uncoerced informed consent; solely where a human being is unconscious or incapacitated and faces imminent death or irreversible grave injury, absent a recorded or verifiably communicated explicit prior refusal, immediately necessary emergency medical intervention is lawful strictly until decision-making capacity returns;
    (b) gender identity, personal presentation, and self-definition, with strict prohibition on coercive conversion practices; and
-   (c) consensual adult intimate relationships and the formation of family structures of any consensual form, enjoying strictly equal legal recognition and protection.
+   (c) consensual adult intimate relationships and the formation of bilateral civil unions or consensual domestic households, without distinction of sex or gender, enjoying strictly equal legal recognition and protection.
 2. Every human being holds an enforceable right to freely choose, pursue, or change any lawful vocation, craft, trade, or course of study, and to enter into or decline voluntary peaceful contracts, free from arbitrary state licensing, occupational guild monopoly, or collective coercion, subject solely to Articles 1.1.3.1, 1.1.5.1, 1.2.4.1, and Book 2.
 3. Every human being engaged in labour holds an enforceable right to:
    (a) safe, healthy, hazard-controlled, and non-degrading working conditions;
